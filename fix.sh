@@ -23,31 +23,50 @@ chmod 640 "$B/config/app.env"                       # file:   root rw-, clippy r
 # --- 1. The top of the tree: /srv/clippy itself and deploy-error.log ------------------
 # Goal: only root can change /srv/clippy. The error log belongs to root, group devs, and others cannot read it.
 # TODO
+chown root:root "$B" # The top folder belongs to root
+chmod 755 "$B"  # root all premissions, anyone else can enter but not change
+chown root:devs "$B/deploy-error.log" # owner root, group devs
+chmod 640 "$B/deploy-error.log" # root rw-, devs can read, other nothing
 
 # --- 2. app/ (the code) ---------------------------------------------------------------
 # Goal: root owns all of it. Everyone can walk through the folders (so deploy can reach v1).
 #       The app (group clippy) can READ main.py but cannot change it.
 # TODO
-
+chown root:root "$B/app" "$B/app/releases" "$B/app/releases/v1"
+chmod 755 "$B/app" "$B/app/releases" "$B/app/releases/v1"
+chown root:clippy "$B/app/releases/v1/main.py"
+chmod 640 "$B/app/releases/v1/main.py"
 # --- 3. logs/ -------------------------------------------------------------------------
 # Goal: owner clippy, group devs, mode 2775 (the 2 is the SGID bit: new files get the group devs).
 #       Every file already inside logs/ (app.log, and any test files you create) must be clippy:devs with mode 664.
 # TODO
+chown clippy:devs "$B/logs" # owner clippy, group devs
+chmod 2775 "$B/logs"
+find "$B/logs" -type f -exec chown clippy:devs {} + # every file inside logs/ (not the folder) becomes clippy:devs
+find "$B/logs" -type f -exec chmod 664 {} + 
 
 # --- 4. scripts/ and scripts/deploy.sh -------------------------------------------------
 # Goal: owner root, group devs. Developers can run deploy.sh, only root can change it, others nothing.
 # TODO
-
+chown root:devs "$B/scripts" "$B/scripts/deploy.sh"
+chmod 750 "$B/scripts" "$B/scripts/deploy.sh"
 # --- 5. keys/ and keys/deploy_key ------------------------------------------------------
 # Goal: owner deploy, group deploy. Only deploy can even look inside keys/. The key file is 600.
 # TODO
+chown deploy:deploy "$B/keys" "$B/keys/deploy_key"
+chmod 700 "$B/keys"
+chmod 600 "$B/keys/deploy_key"
 
 # --- 6. data/ --------------------------------------------------------------------------
 # Goal: owner clippy, group clippy. Only the app can use it.
 # TODO
-
+chown clippy:clippy "$B/data"
+chmod 750 "$B/data"
 # --- 7. backups/ and backups/dump ------------------------------------------------------
 # Goal: owner root, group root. dump must NOT be setuid any more (no 4 in front of its mode).
 # TODO
+chown root:root "$B/backups" "$B/backups/dump"
+chmod 750 "$B/backups" 
+chmod 755 "$B/backups/dump"
 
 echo "fix.sh finished. Now run: sudo ./verify.sh"
