@@ -29,7 +29,7 @@ Answer in your own words. Where a question asks for output, paste it in a code b
 **Your answer:**
 
 Tool: `namei -l`. It shows the permissions of every folder in the path.
-Cause: `releases/` had mode 70` and was owned by the intern. deploy falls under others , so it had no execution priviledges to enter the folder and could never reach main.py.
+Cause: `releases/` had mode 700 and was owned by the intern. Deploy falls under others, so it had no execute permission to enter the folder and could never reach main.py.
 Output:
 ```
 $ sudo namei -l /srv/clippy/app/releases/v1/main.py
@@ -49,8 +49,8 @@ drwxr-xr-x intern intern v1
 
 SGID on a directory (the 2 in 2775, shown as s in drwxrwsr-x) makes every new file created inside it inherit the directory's group, instead of the creator's primary group.
 
-Before: a file that `clippy` created in `logs/` got the group `clippy`, so the developers (`devs`) could not use it.
-After: a file that `clippy` creates in `logs/` gets the group `devs` automatically, so the developers can read it.
+Before: a file that clippy created in logs/ got the group clippy, so the developers (devs) could not use it.
+After: a file that clippy creates in logs/ gets the group devs automatically, so the developers can read it.
 
 ### Q4. Paste the output of `sudo ./verify.sh` after running your `fix.sh`. It must end with **ALL CHECKS PASSED**.
 
